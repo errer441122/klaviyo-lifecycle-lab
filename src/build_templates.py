@@ -101,15 +101,15 @@ EMAILS: list[dict] = [
         "heading": "Benvenuto in Torrefazione Nord",
         "body": [
             f"{HI} grazie per aver confermato "
-            "l'iscrizione. Confermare e un passaggio in piu, lo sappiamo, e "
+            "l'iscrizione. Confermare è un passaggio in più, lo sappiamo, e "
             "serve a una cosa sola: essere certi che tu voglia davvero sentirci.",
             "<b>Cosa aspettarti.</b> Ti scriviamo circa due volte al mese. "
-            "Niente sconti a raffica: quando arriva un caffe nuovo te lo "
+            "Niente sconti a raffica: quando arriva un caffè nuovo te lo "
             "raccontiamo, e ogni tanto ti mandiamo qualcosa di utile "
             "sull'estrazione.",
             "<b>Chi siamo.</b> Tostiamo a Bologna, in piccoli lotti. Ogni "
             "sacchetto riporta origine, data di tostatura e note di degustazione.",
-            "Se cambi idea, il link per disiscriverti e in fondo a ogni email e "
+            "Se cambi idea, il link per disiscriverti è in fondo a ogni email e "
             "funziona al primo clic.",
         ],
         "cta": ("Scopri le monorigine", f"{SITE}/collections/all"),
@@ -117,17 +117,17 @@ EMAILS: list[dict] = [
     {
         "key": "1.2",
         "name": "1.2 Orientamento - i piu scelti",
-        "subject": "Da dove iniziare: i nostri tre caffe piu scelti",
-        "preheader": "Tre caffe che coprono quasi tutti i gusti.",
+        "subject": "Da dove iniziare: i nostri tre caffè più scelti",
+        "preheader": "Tre caffè che coprono quasi tutti i gusti.",
         "heading": "Da dove iniziare",
         "body": [
-            f"{HI} se e la prima volta che compri caffe "
-            "in grani la scelta puo paralizzare. Questi tre coprono quasi tutti "
+            f"{HI} se è la prima volta che compri caffè "
+            "in grani la scelta può paralizzare. Questi tre coprono quasi tutti "
             "i gusti.",
-            "<b>Etiopia Yirgacheffe</b> — bergamotto, gelsomino, te nero. "
-            "Tostatura chiara, da il meglio in filtro. <i>Se ti piace il te.</i>",
+            "<b>Etiopia Yirgacheffe</b> — bergamotto, gelsomino, tè nero. "
+            "Tostatura chiara, dà il meglio in filtro. <i>Se ti piace il tè.</i>",
             "<b>Brasile Cerrado</b> — cioccolato fondente, mandorla, panna. "
-            "Corpo pieno, bassa acidita. <i>Se il caffe lo bevi con il latte.</i>",
+            "Corpo pieno, bassa acidità. <i>Se il caffè lo bevi con il latte.</i>",
             "<b>Miscela Espresso Bar</b> — 70% arabica, 30% robusta. Crema "
             "persistente. <i>Se hai la macchina a leva.</i>",
             "Non riesci a scegliere? Il Set degustazione 4x100g li mette a "
@@ -139,10 +139,10 @@ EMAILS: list[dict] = [
         "key": "2.1",
         "name": "2.1 Ancora interessato?",
         "subject": "Hai lasciato qualcosa nel carrello",
-        "preheader": "Il tuo carrello e ancora qui.",
+        "preheader": "Il tuo carrello è ancora qui.",
         "heading": "Hai lasciato qualcosa nel carrello",
         "body": [
-            f"{HI} il tuo carrello e ancora qui.",
+            f"{HI} il tuo carrello è ancora qui.",
             "Lo teniamo da parte, ma le scorte no: alcune monorigine escono in "
             "lotti piccoli e finiscono.",
         ],
@@ -151,12 +151,12 @@ EMAILS: list[dict] = [
     {
         "key": "2.2",
         "name": "2.2 Rassicurazione - spedizione e resi",
-        "subject": "Ti e rimasto un dubbio?",
+        "subject": "Ti è rimasto un dubbio?",
         "preheader": "Reso gratuito entro 30 giorni, e nessun account da creare.",
-        "heading": "Ti e rimasto un dubbio?",
+        "heading": "Ti è rimasto un dubbio?",
         "body": [
             "<b>E se non mi piace?</b> Reso gratuito entro 30 giorni, spedizione "
-            "di reso a carico nostro. Il caffe e questione di gusti, non ha "
+            "di reso a carico nostro. Il caffè è questione di gusti, non ha "
             "senso far finta di no.",
             "<b>Devo creare un account?</b> No, puoi ordinare come ospite: "
             "bastano un indirizzo email e uno di consegna.",
@@ -172,23 +172,23 @@ EMAILS: list[dict] = [
         "preheader": "Ultimo messaggio sul tuo carrello.",
         "heading": "Il tuo carrello sta per scadere",
         "body": [
-            f"{HI} questo e l'ultimo messaggio sul tuo "
-            "carrello — poi lo lasciamo andare e non ti scriviamo piu a riguardo.",
+            f"{HI} questo è l'ultimo messaggio sul tuo "
+            "carrello — poi lo lasciamo andare e non ti scriviamo più a riguardo.",
             "Se hai cambiato idea va benissimo. Se invece era solo il momento "
-            "sbagliato, e ancora tutto qui.",
+            "sbagliato, è ancora tutto qui.",
         ],
         "cta": ("Riprendi l'ordine", CART_URL),
     },
     {
         "key": "3.1",
         "name": "3.1 E passato un po",
-        "subject": "E passato un po. Il tuo caffe ti aspetta",
+        "subject": "È passato un po'. Il tuo caffè ti aspetta",
         "preheader": "Se hai finito la scorta senza accorgertene, capita.",
-        "heading": "E passato un po'",
+        "heading": "È passato un po'",
         "body": [
             f"{HI} sono passati alcuni mesi dal tuo "
             "ultimo ordine. Se hai finito la scorta senza accorgertene, capita.",
-            "Nel frattempo e cambiato qualcosa: le origini ruotano con il "
+            "Nel frattempo è cambiato qualcosa: le origini ruotano con il "
             "raccolto, quindi il profilo che ti piaceva potrebbe avere una "
             "versione nuova.",
         ],
@@ -197,14 +197,14 @@ EMAILS: list[dict] = [
     {
         "key": "3.2",
         "name": "3.2 Offerta di riattivazione (unica)",
-        "subject": "Un motivo in piu per tornare",
+        "subject": "Un motivo in più per tornare",
         "preheader": "Una sola offerta, poi non insistiamo.",
-        "heading": "Un motivo in piu per tornare",
+        "heading": "Un motivo in più per tornare",
         "body": [
             f"{HI} ci proviamo una volta sola: "
             "<b>-15% sul prossimo ordine</b>, codice <b>TORNA15</b>, un solo "
             "utilizzo per cliente.",
-            "Se non fa per te nessun problema — non insistiamo oltre e questa e "
+            "Se non fa per te nessun problema — non insistiamo oltre e questa è "
             "l'ultima email di riattivazione che ricevi.",
         ],
         "cta": ("Usa il codice", f"{SITE}/collections/all"),
@@ -260,7 +260,7 @@ def render_html(email: dict) -> str:
                      line-height:1.6;color:#8a8279;">
         <p style="margin:0 0 8px;">{BRAND} — Bologna, Italia</p>
         <p style="margin:0;">
-          Ricevi questa email perche hai confermato l'iscrizione.
+          Ricevi questa email perché hai confermato l'iscrizione.
           <a href="{{% unsubscribe %}}" style="color:#8a8279;">Disiscriviti</a>
           in un clic.
         </p>
@@ -279,7 +279,7 @@ def render_text(email: dict) -> str:
     return (
         f"{email['heading']}\n\n{body}\n\n{cta_text}: {cta_url}\n\n"
         f"{BRAND} — Bologna, Italia\n"
-        "Ricevi questa email perche hai confermato l'iscrizione. "
+        "Ricevi questa email perché hai confermato l'iscrizione. "
         "Disiscriviti: {% unsubscribe %}"
     )
 

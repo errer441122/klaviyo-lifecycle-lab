@@ -476,6 +476,12 @@ the write-up is not a disclosure.
   `405`. Content goes in by hand. `--verify` exists because of this.
 - A flow is not retroactive. Subscribing before activating produces a
   subscriber and no email, which reads exactly like a broken flow.
+- The Italian copy in `src/build_templates.py` had been typed without accents
+  ("Ti e rimasto un dubbio?", "caffe", "perche"), while
+  [`docs/email-copy.md`](../docs/email-copy.md) had them. Fixed in the repo on
+  30 November 2026. The emails already sent, the subjects quoted in this log
+  and the templates still in Klaviyo keep the old text until the seven HTML
+  templates and four subjects are pasted again; `--verify` reports that drift.
 
 ## What I would do next
 
