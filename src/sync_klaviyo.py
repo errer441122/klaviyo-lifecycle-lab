@@ -96,14 +96,21 @@ def parse_day(text: str | None) -> date | None:
 
 
 def parse_amount(text: str | None) -> float:
-    """Number from "49.90", "49,90", "1.234,56" or "1,234.56" (currency signs ignored)."""
+    """Number from "49.90", "49,90", "1.234,56", "1,234.56", "1,234" or "1.234" (currency signs ignored)."""
     t = "".join(ch for ch in (text or "") if ch.isdigit() or ch in ",.-")
     if not t:
         return 0.0
     if "," in t and "." in t:  # the separator that comes last is the decimal one
         t = t.replace(".", "").replace(",", ".") if t.rfind(",") > t.rfind(".") else t.replace(",", "")
     else:
-        t = t.replace(",", ".")
+        sep = "," if "," in t else ("." if "." in t else "")
+        if sep:
+            parts = t.lstrip("-").split(sep)
+            # Multiple separators (1,234,567) or integer thousands (1,234 / 12.345, excluding 0.125)
+            if len(parts) > 2 or (len(parts) == 2 and len(parts[1]) == 3 and parts[0] != "0"):
+                t = t.replace(sep, "")
+            elif sep == ",":
+                t = t.replace(",", ".")
     return float(t)
 
 
@@ -173,22 +180,52 @@ def read_orders(path: Path, as_of: date | None = None) -> dict[str, dict]:
     return agg
 
 
+def _consent_sort_key(timestamp: str) -> datetime | None:
+    """Parse ISO-8601 or date-only consent timestamps for chronological comparison."""
+    raw = (timestamp or "").strip()
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return dt.replace(tzinfo=None)
+    except ValueError:
+        d = consent_date(raw)
+        return datetime(d.year, d.month, d.day) if d else None
+
+
 def read_consent(path: Path) -> dict[str, dict]:
     """Consent record per email, as exported from the signup form / ESP.
 
     Expected columns: email, consent_status, consent_source, consent_timestamp
-    (ISO 8601). Anything that is not exactly opted_in is treated as not
-    consenting; see build_profiles() for what an opted_in record also needs.
+    (ISO 8601). When an email appears on multiple rows, the chronologically
+    latest event wins regardless of CSV sort order; on a timestamp tie (or when
+    a revocation has no parseable timestamp), non-opted_in wins fail-safe.
     """
     out: dict[str, dict] = {}
     for row in read_csv(path):
         email = (row.get("email") or "").strip().lower()
-        if email:
-            out[email] = {
-                "status": (row.get("consent_status") or "unknown").strip(),
-                "source": (row.get("consent_source") or "").strip(),
-                "timestamp": (row.get("consent_timestamp") or "").strip(),
-            }
+        if not email:
+            continue
+        candidate = {
+            "status": (row.get("consent_status") or "unknown").strip(),
+            "source": (row.get("consent_source") or "").strip(),
+            "timestamp": (row.get("consent_timestamp") or "").strip(),
+        }
+        prev = out.get(email)
+        if prev is None:
+            out[email] = candidate
+            continue
+        prev_dt = _consent_sort_key(prev["timestamp"])
+        cand_dt = _consent_sort_key(candidate["timestamp"])
+        if prev_dt and cand_dt:
+            if cand_dt > prev_dt or (cand_dt == prev_dt and candidate["status"] != ELIGIBLE_CONSENT):
+                out[email] = candidate
+        elif cand_dt and not prev_dt:
+            # Keep an undated revocation over a dated opt-in; otherwise prefer dated evidence
+            if prev["status"] == ELIGIBLE_CONSENT or candidate["status"] != ELIGIBLE_CONSENT:
+                out[email] = candidate
+        elif candidate["status"] != ELIGIBLE_CONSENT:
+            out[email] = candidate
     return out
 
 

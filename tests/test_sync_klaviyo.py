@@ -162,6 +162,37 @@ class TestConsentGate(unittest.TestCase):
         self.assertEqual(props["lifecycle_recommended_action"], sk.STAGE_ACTION["Repeat"])
 
 
+class TestAmountAndConsentOrdering(unittest.TestCase):
+    def test_parse_amount_handles_integer_thousands_and_decimals(self):
+        self.assertAlmostEqual(sk.parse_amount("1,234"), 1234.0)
+        self.assertAlmostEqual(sk.parse_amount("1.234"), 1234.0)
+        self.assertAlmostEqual(sk.parse_amount("1,234,567"), 1234567.0)
+        self.assertAlmostEqual(sk.parse_amount("1.234,56"), 1234.56)
+        self.assertAlmostEqual(sk.parse_amount("1,234.56"), 1234.56)
+        self.assertAlmostEqual(sk.parse_amount("49,90"), 49.90)
+        self.assertAlmostEqual(sk.parse_amount("0.125"), 0.125)
+
+    def test_read_consent_uses_latest_timestamp_regardless_of_row_order(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "consent.csv"
+            # Newest-first export: older opted_in appears AFTER newer opted_out
+            path.write_text(
+                "email,consent_status,consent_source,consent_timestamp\n"
+                "revoked@example.com,opted_out,unsubscribe_link,2026-05-20T12:00:00Z\n"
+                "revoked@example.com,opted_in,signup_form_double_optin,2026-01-10T09:00:00Z\n"
+                "reopted@example.com,opted_in,signup_form_double_optin,2026-05-21T08:00:00Z\n"
+                "reopted@example.com,opted_out,unsubscribe_link,2026-02-01T08:00:00Z\n"
+                "tie@example.com,opted_in,signup_form_double_optin,2026-05-20T12:00:00Z\n"
+                "tie@example.com,opted_out,unsubscribe_link,2026-05-20T12:00:00Z\n",
+                encoding="utf-8",
+            )
+            consent = sk.read_consent(path)
+            self.assertEqual(consent["revoked@example.com"]["status"], "opted_out")
+            self.assertEqual(consent["reopted@example.com"]["status"], "opted_in")
+            self.assertEqual(consent["tie@example.com"]["status"], "opted_out")
+
+
 class TestPushSafety(unittest.TestCase):
     """A dry run must never reach the network."""
 

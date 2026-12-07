@@ -261,7 +261,7 @@ def render_html(email: dict) -> str:
         <p style="margin:0 0 8px;">{BRAND} — Bologna, Italia</p>
         <p style="margin:0;">
           Ricevi questa email perché hai confermato l'iscrizione.
-          <a href="{{% unsubscribe %}}" style="color:#8a8279;">Disiscriviti</a>
+          <a href="{{% unsubscribe_link %}}" style="color:#8a8279;">Disiscriviti</a>
           in un clic.
         </p>
       </td></tr>
@@ -280,7 +280,7 @@ def render_text(email: dict) -> str:
         f"{email['heading']}\n\n{body}\n\n{cta_text}: {cta_url}\n\n"
         f"{BRAND} — Bologna, Italia\n"
         "Ricevi questa email perché hai confermato l'iscrizione. "
-        "Disiscriviti: {% unsubscribe %}"
+        "Disiscriviti: {% unsubscribe_link %}"
     )
 
 

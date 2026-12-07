@@ -393,7 +393,7 @@ const S = {
     median: (m, p) => `Metà di chi è tornato entro un anno lo ha fatto entro ${m} giorni: manda l'email del secondo ordine prima del giorno ${m}. Al giorno 90 ha già riordinato il ${p}; tieni l'offerta di riattivazione per gli altri.`,
     bothFiles: "Scegli tutti e due i file: l'export degli ordini e quello dei consensi.", ordersFirst: "Scegli prima l'export degli ordini." },
 };
-const t = (k) => S[LANG][k];
+const t = (k) => S[LANG][k] ?? k;
 const num = (x) => x.toLocaleString(LANG === "it" ? "it-IT" : "en");
 const LAST = {};
 let lastStatus = ["loading"];

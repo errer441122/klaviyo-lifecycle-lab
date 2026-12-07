@@ -44,8 +44,10 @@ class TestRenderedHtml(unittest.TestCase):
         # unsubscribe rule, and there is no way to notice from the editor.
         for e in bt.EMAILS:
             with self.subTest(e["key"]):
-                self.assertIn("{% unsubscribe %}", bt.render_html(e))
-                self.assertIn("{% unsubscribe %}", bt.render_text(e))
+                html = bt.render_html(e)
+                self.assertIn('href="{% unsubscribe_link %}"', html)
+                self.assertNotIn('href="{% unsubscribe %}"', html)
+                self.assertIn("{% unsubscribe_link %}", bt.render_text(e))
 
     def test_no_remote_images(self):
         for e in bt.EMAILS:

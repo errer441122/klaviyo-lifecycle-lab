@@ -37,7 +37,8 @@ from build_templates import EMAILS, render_html, render_text
 MAX_SUBJECT = 50  # roughly what a phone inbox shows before cutting the subject
 TAG = re.compile(r"{{\s*(.*?)\s*}}")
 GUARD = re.compile(r"{%\s*if\s+([\w.]+)\s*%}(.*?){%\s*endif\s*%}", re.S)
-HREF = re.compile(r'href="([^"]*)"')
+HREF = re.compile(r"""href=(?:"([^"]*)"|'([^']*)')""", re.I)
+BAD_HREF_UNSUB = re.compile(r"""href\s*=\s*(?:"\s*\{%\s*unsubscribe\s*%\}\s*"|'\s*\{%\s*unsubscribe\s*%\}\s*')""", re.I)
 
 
 def _unguarded_tags(source: str) -> list[str]:
@@ -61,7 +62,8 @@ def _fallback_problem(tag: str) -> str | None:
 
 def _link_problems(html: str) -> list[str]:
     problems = []
-    for href in HREF.findall(html):
+    for double_q, single_q in HREF.findall(html):
+        href = double_q if double_q or not single_q else single_q
         url = href.strip()
         if url.startswith(("{{", "{%")):
             continue  # filled in by Klaviyo; the merge tag itself is checked separately
@@ -90,8 +92,12 @@ def check(html: str, text: str | None = None, subject: str | None = None,
     """
     problems = [p for tag in _unguarded_tags(html) if (p := _fallback_problem(tag))]
     problems += _link_problems(html)
-    if "{% unsubscribe %}" not in html or (text is not None and "{% unsubscribe %}" not in text):
-        problems.append("no {% unsubscribe %} link in the HTML or the plain-text part")
+    if BAD_HREF_UNSUB.search(html):
+        problems.append("href uses {% unsubscribe %} (which renders a full <a> tag); use {% unsubscribe_link %} inside href")
+    has_html_unsub = "{% unsubscribe_link %}" in html or ("{% unsubscribe %}" in html and not BAD_HREF_UNSUB.search(html))
+    has_text_unsub = text is None or "{% unsubscribe_link %}" in text or "{% unsubscribe %}" in text
+    if not has_html_unsub or not has_text_unsub:
+        problems.append("no {% unsubscribe_link %} (or standalone {% unsubscribe %}) in the HTML or the plain-text part")
     if subject is not None:
         subject = subject.strip()
         if not subject:

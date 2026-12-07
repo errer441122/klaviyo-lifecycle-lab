@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import build_templates as bt  # noqa: E402
 import pre_send_check as psc  # noqa: E402
 
-UNSUB = '<a href="{% unsubscribe %}">Disiscriviti</a>'
+UNSUB = '<a href="{% unsubscribe_link %}">Disiscriviti</a>'
 LINK = '<a href="https://shop.example/collections/all">Vai</a>'
 
 
@@ -69,6 +69,11 @@ class TestWhatItCatches(unittest.TestCase):
 
     def test_missing_unsubscribe(self):
         self.assertTrue(problems(unsub=""))
+
+    def test_unsubscribe_tag_inside_href_is_caught(self):
+        # {% unsubscribe %} renders a full <a> tag; inside href it creates nested anchors.
+        found = problems(unsub='<a href="{% unsubscribe %}">Disiscriviti</a>')
+        self.assertTrue(any("unsubscribe_link" in msg for msg in found), found)
 
     def test_subject_length(self):
         self.assertEqual(problems(subject="x" * psc.MAX_SUBJECT), [])
