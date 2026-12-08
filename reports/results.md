@@ -9,8 +9,8 @@
 
 | | |
 | --- | --- |
-| Store | Shopify development store, 8 products (specialty coffee), 3 seeded orders |
-| Store currency | USD — the store sits on a United States market. Prices read as `$` in every screenshot; switch the market to Italy/EUR in Settings → Markets and re-create the orders if that matters for the write-up |
+| Store | Shopify development store, 8 products (specialty coffee), 3 seeded draft orders (#1001–#1003) + 1 subscriber order (#1004) |
+| Store currency | USD — the development store uses a United States market, so prices appear as `$` in screenshots |
 | ESP | Klaviyo, free plan, connected to the store since 2026-08-27 |
 | Sending domain | `send.negozio-online.org` — **Active**, NS delegation live, DKIM published, DMARC `p=none` |
 | List | *Newsletter (double opt-in)* (`WZDGDT`), double opt-in on, unsubscribe global |
@@ -20,12 +20,7 @@
 
 ### Seeded orders
 
-All three were created as draft orders marked paid, so they all carry today's
-date. Shopify cannot backdate an order from the admin, so only `New` and
-`Repeat` can be produced this way — `At risk`, `Dormant` and `Churned` need
-either real elapsed time or the `--as-of` flag. Addresses are `example.com`
-(RFC 2606), so the order-confirmation emails Shopify sent could not reach a
-real inbox.
+The three initial seed orders (#1001–#1003) were created as draft orders marked paid on 28 August 2026. Shopify cannot backdate an order from the admin, so on their creation date only `New` and `Repeat` can be produced — `At risk`, `Dormant` and `Churned` need either real elapsed time (91+ days) or the `--as-of` flag. Addresses are `example.com` (RFC 2606), so the order-confirmation emails Shopify sent could not reach a real inbox.
 
 | Order | Customer | Items | Total | Resulting stage |
 | --- | --- | --- | --- | --- |
@@ -33,12 +28,12 @@ real inbox.
 | #1002 | Giulia Rossi | Capsule compostabili x50, Miscela Espresso Bar 1kg | 44.50 | `Repeat` (2 orders) |
 | #1003 | Giulia Rossi | Brasile Cerrado 1kg | 32.00 | ↑ same customer |
 
-Neither customer has marketing consent: the admin checkbox was left unticked
+Neither seeded customer has marketing consent: the admin checkbox was left unticked
 on purpose, because consent belongs to the double opt-in form, not to a box
-ticked by whoever creates the record. Running the sync against this data
-therefore reports **0 eligible, 2 suppressed as `unknown`** — the gate doing
-its job, and the cheapest possible proof that it works. (That was before the
-subscriber placed order #1004; the *Sync* section below has the later run.)
+ticked by whoever creates the record. On the initial dry-run with only #1001–#1003,
+the sync suppressed both customers as `unknown` (**0 eligible, 2 suppressed**).
+Once the consenting test subscriber placed order #1004 on 30 August, the sync
+shifted to **1 eligible, 2 suppressed** (documented in *Sync* below).
 
 ## Read this before the numbers
 
@@ -58,7 +53,7 @@ performance is a misreading.
 
 ## Sync
 
-From `reports/sync_report.json`:
+Summary of the 31 August sync run (written locally to `reports/sync_report.json`, gitignored):
 
 | | Count |
 | --- | --- |
@@ -78,14 +73,14 @@ customers, same consent file, same unmodified rules:
 
 | `--as-of` | Stage assigned |
 | --- | --- |
-| today (30 Aug 2026) | `New` — 1 order, 0 days ago |
-| `2026-12-15` | `At risk` — 107 days ago, inside the 91–180 band |
+| 30 Aug 2026 (actual run date) | `New` — 1 order, 0 days ago |
+| `2026-12-15` (pinned test date) | `At risk` — 107 days ago, inside the 91–180 band |
 
-`At risk` requires 91+ days since the last order, so the win-back flow could
-not otherwise be exercised before December. Pinning the reference date is the
-same device any cohort analysis uses, and it is disclosed here rather than
-quietly baked in: nothing about the order was altered, only the date the
-recency is measured from.
+`At risk` requires 91+ days since the last order, so during the August snapshot
+the win-back flow could not otherwise be exercised on natural elapsed time before
+late November / December. Pinning the reference date is the same device any cohort
+analysis uses, and it is disclosed here rather than quietly baked in: nothing about
+the order was altered, only the date recency was measured from.
 
 **It ran, and the whole chain held.** 31 August:
 
@@ -114,12 +109,12 @@ opened before it was sent.
 | Flow | Entered | Delivered | Opened | Clicked | Orders | Unsub | Complaints |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Welcome — 1.1 | 1 | 1 | 2 | 0 | 0 | 0 | 0 |
-| Welcome — 1.2 | pending (Day 3) | | | | | | |
+| Welcome — 1.2 | queued as of 31 Aug (Day 3) | | | | | | |
 | Abandoned cart — 2.1 | 1 | **0 — skipped, Smart Sending** | | | | | |
 | Abandoned cart — 2.2 | 1 | 1 | 1 | 0 | 0 | 0 | 0 |
-| Abandoned cart — 2.3 | pending (1 Sep) — expected to be filtered, see below | | | | | | |
+| Abandoned cart — 2.3 | queued as of 31 Aug (1 Sep — expected filtered by order #1004) | | | | | | |
 | Win-back — 3.1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 |
-| Win-back — 3.2 | pending (+7d) | | | | | | |
+| Win-back — 3.2 | queued as of 31 Aug (+7d) | | | | | | |
 
 Three deliveries to one subscriber, zero clicks, zero orders from an email,
 zero unsubscribes, zero complaints. Opens are counted because they were pixel-fired
@@ -171,10 +166,12 @@ cart cannot show both. The condition is re-evaluated before every send, so any
 This run demonstrates the send. Reviewing the exit condition's design is fair;
 reading it as verified behaviour is not.
 
-Without a pinned date the win-back cannot trigger until roughly December: it triggers on entry
-to `At risk`, which needs 91+ days since the last order, and the seeded orders
-are days old. `--as-of` exercises the model against a stated reference date,
-which is a disclosure, not a substitute for elapsed time.
+**Win-back 3.1 was triggered and delivered on 31 August using `--as-of 2026-12-15`**
+(full timeline in *Sync* above), because during the August snapshot order #1004 was
+only one day old and natural-time entry into `At risk` requires 91+ elapsed days.
+`--as-of` verified the segment-entry and delivery chain immediately; natural elapsed-time
+re-verification (without `--as-of`) becomes possible once 91+ calendar days have passed
+since 30 August 2026.
 
 ## Authentication
 
