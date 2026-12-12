@@ -159,7 +159,7 @@ tbody tr + tr td { border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: no-preference) {
   .btn, .mail-pick button, .rail [role=tab] { transition: background-color .15s, border-color .15s, color .15s, transform .15s; }
   .btn:active { transform: translateY(1px); }
-  .status:not(.ok):not(.err)::before { animation: pulse 1.2s ease-in-out infinite; }
+  .status:not(.ok):not(.err):not(.idle)::before { animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .3; } }
 }
 @media (max-width: 900px) {
@@ -199,7 +199,7 @@ tbody tr + tr td { border-top: 1px solid var(--line); }
 <p class="lead" data-i18n="lead">Three tools for Shopify and Klaviyo stores. They run in this page, so your exports never leave your computer.</p>
 <div class="hero-actions">
 <a class="btn" href="#tools" data-i18n="open">Open the tools</a>
-<p class="status" id="status" role="status">Loading the analysis engine (about 10 seconds the first time)</p>
+<p class="status idle" id="status" role="status">The analysis engine starts when you use a tool (about 10 seconds the first time)</p>
 </div>
 </div>
 <figure class="mail" aria-label="The flow emails this repository builds, as a recipient sees them" data-i18n-a="aria-label:mail_aria">
@@ -307,7 +307,7 @@ tests as the command line. Nothing is sent to Klaviyo from here; writing to Klav
 are handwritten with <code>example.com</code> addresses; the timing example uses the public UCI Online Retail orders.</p>
 </div></footer>
 
-<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js" integrity="sha384-4X7gSPzQ4pHfjTE5aBEPJAQcHu55sciq+NWO3OUOZ3zHSJhn4te9CBjUyRSr+nei" crossorigin="anonymous"></script>
+<script src="pyodide/pyodide.js" integrity="sha384-4X7gSPzQ4pHfjTE5aBEPJAQcHu55sciq+NWO3OUOZ3zHSJhn4te9CBjUyRSr+nei"></script>
 <script>
 "use strict";
 const REPO = "errer441122/klaviyo-lifecycle-lab";
@@ -368,7 +368,8 @@ const TR = {
   foot: 'Questa pagina esegue il Python del repository nel tuo browser con <a href="https://pyodide.org">Pyodide</a>: le stesse funzioni e gli stessi test della riga di comando. Da qui non parte niente verso Klaviyo: scrivere in Klaviyo è un passo da riga di comando, con una chiave API. I file di esempio sono scritti a mano con indirizzi <code>example.com</code>; l\'esempio dei tempi usa gli ordini pubblici UCI Online Retail.',
 };
 const S = {
-  en: { loading: "Loading the analysis engine (about 10 seconds the first time)", ready: "Ready. Your files stay on this computer.", failed: (m) => `The engine did not load: ${m}. Check the connection and reload.`,
+  en: { idle: "The analysis engine starts when you use a tool (about 10 seconds the first time)",
+    loading: "Loading the analysis engine (about 10 seconds the first time)", ready: "Ready. Your files stay on this computer.", failed: (m) => `The engine did not load: ${m}. Check the connection and reload.`,
     preview: "The preview did not load.", working: "Working...", showing: (a, b) => `Showing ${a} of ${b}. The download has them all.`,
     toFix: (n) => `${n} thing${n > 1 ? "s" : ""} to fix before this goes live:`, clean: "Ready to paste: nothing a recipient would notice.",
     none: "none", via: (v, k) => `${v} via ${k}`, eligible: "can receive lifecycle emails", held: "held back: ", byStage: "Eligible customers by stage",
@@ -380,7 +381,8 @@ const S = {
     nobodyBack: "Nobody came back within a year: there is no repeat window to time a flow on.",
     median: (m, p) => `Half of those who came back within a year did so within ${m} days: send the second-order email before day ${m}. By day 90, ${p} have already ordered again; keep the win-back offer for the rest.`,
     bothFiles: "Choose both files: the orders export and the consent export.", ordersFirst: "Choose the orders export first." },
-  it: { loading: "Carico il motore di analisi (circa 10 secondi la prima volta)", ready: "Pronto. I tuoi file restano su questo computer.", failed: (m) => `Il motore non si è caricato: ${m}. Controlla la connessione e ricarica.`,
+  it: { idle: "Il motore di analisi parte quando usi uno strumento (circa 10 secondi la prima volta)",
+    loading: "Carico il motore di analisi (circa 10 secondi la prima volta)", ready: "Pronto. I tuoi file restano su questo computer.", failed: (m) => `Il motore non si è caricato: ${m}. Controlla la connessione e ricarica.`,
     preview: "L'anteprima non si è caricata.", working: "Sto lavorando...", showing: (a, b) => `Ne vedi ${a} su ${b}. Il file scaricato li contiene tutti.`,
     toFix: (n) => `${n} ${n > 1 ? "cose" : "cosa"} da correggere prima che parta:`, clean: "Pronto da incollare: niente che chi lo riceve noterebbe.",
     none: "nessuno", via: (v, k) => `${v} da ${k}`, eligible: "possono ricevere le email dei flussi", held: "esclusi: ", byStage: "Clienti idonei per fase",
@@ -396,7 +398,7 @@ const S = {
 const t = (k) => S[LANG][k] ?? k;
 const num = (x) => x.toLocaleString(LANG === "it" ? "it-IT" : "en");
 const LAST = {};
-let lastStatus = ["loading"];
+let lastStatus = ["idle", "idle"];
 function applyLang(lang) {
   LANG = lang;
   const T = (k) => (LANG === "en" ? ORIG[k] : TR[k]);
@@ -471,9 +473,11 @@ function setStatus(key, kind, arg) {
   s.className = "status" + (kind ? " " + kind : "");
 }
 
+// Pyodide is served from this site and loads on the first tool run, so opening the page fetches nothing from other domains.
 let enginePromise = null;
 function engine() {
   if (!enginePromise) {
+    setStatus("loading");
     enginePromise = (async () => {
       const py = await loadPyodide();
       const dir = "/home/pyodide/app";
@@ -651,7 +655,6 @@ $("tm-example").addEventListener("click", () => run($("tm-example"), $("tm-out")
   call(py, 'web_app.timing("/tmp/timing.csv")', { "/tmp/timing.csv": await urlText(UCI) })));
 
 applyLang(LANG);
-engine().catch(() => {});
 </script>
 </body>
 </html>
